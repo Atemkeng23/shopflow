@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.pytest_cache/
+target/
+*.class
+.terraform/
+*.tfstate*
+*.tfvars
+.env
+.idea/
+.vscode/
