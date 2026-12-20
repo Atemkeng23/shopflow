@@ -1,6 +1,7 @@
-Microservices e-commerce : FastAPI catalog, Spring Boot orders, PostgreSQL, Redis.
-Built step by step to practice My DevOps (Docker, CI/CD, AWS, Terraform, Ansible, Kubernetes, monitoring).
+# ShopFlow
 
+Microservices e-commerce demo: FastAPI catalog, Spring Boot orders, PostgreSQL, Redis.
+Built step by step to practice DevOps (Docker, CI/CD, AWS, Terraform, Ansible, Kubernetes, monitoring).
 
 ## Repository layout
 
@@ -8,7 +9,3 @@ Built step by step to practice My DevOps (Docker, CI/CD, AWS, Terraform, Ansible
 - `infra/` — Terraform and Ansible
 - `k8s/` — Kubernetes manifests and Helm chart
 - `docs/` — architecture and project docs
-  git add README.md
-  git commit -m "docs: add initial README"
-  git push
-  Pour l'instant il est en anglais, comme le demande l'étape 16. On l'enrichira à chaque étape.
