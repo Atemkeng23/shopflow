@@ -1,6 +1,8 @@
 import pytest
 
-from app.main import PRODUCTS_CACHE_KEY, app, get_cache, get_store
+from app.cache import PRODUCTS_CACHE_KEY
+from app.dependencies import get_cache, get_store
+from app.main import app
 from app.schemas import ProductCreate
 from app.store import InMemoryProductStore
 

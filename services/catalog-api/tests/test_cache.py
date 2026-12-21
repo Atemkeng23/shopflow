@@ -4,7 +4,9 @@ from unittest.mock import MagicMock
 import redis
 from pydantic import TypeAdapter
 
-from app.main import PRODUCTS_CACHE_KEY, app, get_cache, get_store
+from app.cache import PRODUCTS_CACHE_KEY
+from app.dependencies import get_cache, get_store
+from app.main import app
 from app.schemas import Product, ProductCreate
 from app.store import InMemoryProductStore
 
@@ -51,7 +53,7 @@ def test_cache_miss_reads_store_and_populates_cache(client):
 
     assert response.status_code == 200
     assert response.json() == []
-    store.list.assert_called_once_with()
+    store.list_all.assert_called_once_with()
     assert json.loads(cache.data[PRODUCTS_CACHE_KEY]) == []
     assert cache.ttl[PRODUCTS_CACHE_KEY] == 60
 
@@ -76,7 +78,7 @@ def test_cache_hit_does_not_read_store(client):
 
     assert response.status_code == 200
     assert response.json()[0]["name"] == "Widget"
-    store.list.assert_not_called()
+    store.list_all.assert_not_called()
 
 
 def test_post_invalidates_product_list_cache(client, admin_headers):
