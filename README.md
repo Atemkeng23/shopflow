@@ -36,9 +36,11 @@ nginx routes `/api/catalog/*` to catalog-api, `/api/orders*` to orders-api, and 
 |---|---|---|
 | catalog-api | `cd services/catalog-api && pytest` | 29 |
 | orders-api | `cd services/orders-api && ./mvnw test` (Docker needed for Testcontainers) | 35 |
-| End-to-end (browser) | `cd tests/e2e && npm ci && npx playwright install chromium && E2E_ADMIN_KEY=dev-admin npx playwright test` | 6 |
+| End-to-end (browser) | `cd tests/e2e && npm ci && npx playwright install chromium && npm run typecheck && E2E_ADMIN_KEY=dev-admin npx playwright test` | 7 |
 
-The end-to-end tests drive a real Chromium through nginx: browse, product details, cart (quantities, exact total, survives reload), order confirmation, stock decrease, "My orders", out-of-stock conflict, and an XSS check. They create their own uniquely named products, so they never depend on existing data, but they do leave them in the database: run them against a disposable stack.
+The end-to-end tests drive a real Chromium through nginx: browse, product details, cart (quantities, exact total, remove, survives reload), order confirmation, stock decrease, "My orders", out-of-stock conflict, and an XSS check.
+
+They follow the **Page Object Model**: `tests/e2e/pages/` holds one class per page or component (`ShopPage`, `ProductCard`, `ProductDialog`, `CartPanel`, `OrdersPanel`) and is the only place that knows selectors; specs only speak in business terms (`shop.product(name).addToCart(2)`, `shop.cart.placeOrder()`). Playwright fixtures (`fixtures.ts`) inject `shop` and `api` into every test, and test data is created through the APIs (`api/ShopApi.ts`), never through the UI. `npm run typecheck` runs `tsc`, because Playwright executes TypeScript without checking types. They create their own uniquely named products, so they never depend on existing data, but they do leave them in the database: run them against a disposable stack.
 
 ## Problems I ran into
 

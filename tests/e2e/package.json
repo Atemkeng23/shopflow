@@ -4,9 +4,12 @@
   "description": "End-to-end tests of the ShopFlow purchase journey, through nginx, in a real browser",
   "scripts": {
     "test": "playwright test",
+    "typecheck": "tsc -p .",
     "report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "@types/node": "20.19.43",
+    "typescript": "7.1.2"
   }
 }
