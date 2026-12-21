@@ -16,3 +16,6 @@ server:
   port: 8080
 catalog:
   api-url: ${CATALOG_API_URL:http://localhost:8000}
+  # No default on purpose: a secret never lives in the repository.
+  internal-key: ${CATALOG_INTERNAL_KEY:}
+  timeout: ${CATALOG_TIMEOUT:2s}
