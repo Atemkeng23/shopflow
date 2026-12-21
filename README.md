@@ -8,7 +8,7 @@ Built step by step to practice DevOps (Docker, CI/CD, AWS, Terraform, Ansible, K
 - `services/` — catalog-api, orders-api, web
 - `infra/` — Terraform and Ansible
 - `k8s/` — Kubernetes manifests and Helm chart
-- `docs/` — architecture and project docs
+- `docs/` — architecture and project docs ([clean code conventions](docs/clean-code.md))
 
 ## Run it locally
 
@@ -36,6 +36,7 @@ nginx routes `/api/catalog/*` to catalog-api, `/api/orders*` to orders-api, and 
 |---|---|---|
 | catalog-api | `cd services/catalog-api && pytest` | 29 |
 | orders-api | `cd services/orders-api && ./mvnw test` (Docker needed for Testcontainers) | 35 |
+| Front (cart model, money) | `cd services/web && npm test` (Node's built-in runner, no dependency) | 15 |
 | End-to-end (browser) | `cd tests/e2e && npm ci && npx playwright install chromium && npm run typecheck && E2E_ADMIN_KEY=dev-admin npx playwright test` | 7 |
 
 The end-to-end tests drive a real Chromium through nginx: browse, product details, cart (quantities, exact total, remove, survives reload), order confirmation, stock decrease, "My orders", out-of-stock conflict, and an XSS check.
