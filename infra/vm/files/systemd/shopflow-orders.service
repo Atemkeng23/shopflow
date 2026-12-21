@@ -1,0 +1,55 @@
+[Unit]
+Description=ShopFlow orders-api (Spring Boot)
+Documentation=https://github.com/Atemkeng23/shopflow
+After=network-online.target postgresql.service shopflow-catalog.service
+Wants=network-online.target postgresql.service shopflow-catalog.service
+
+[Service]
+Type=exec
+User=orders
+Group=orders
+WorkingDirectory=/opt/shopflow/orders-api
+EnvironmentFile=/etc/shopflow/orders-api.env
+ExecStart=/usr/bin/java -Xms128m -Xmx384m -jar /opt/shopflow/orders-api/orders-api.jar
+Restart=on-failure
+RestartSec=5
+# Spring Boot needs a few seconds to stop cleanly
+TimeoutStopSec=30
+
+# Filesystem
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+UMask=0077
+# Privileges
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=true
+RestrictSUIDSGID=true
+# Kernel
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+# Processes, system calls (no MemoryDenyWriteExecute: the JVM JIT writes executable code)
+ProtectProc=invisible
+ProcSubset=pid
+LockPersonality=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RemoveIPC=true
+DevicePolicy=closed
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# Network: only local services (PostgreSQL, catalog-api, nginx)
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

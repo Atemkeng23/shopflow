@@ -1,0 +1,54 @@
+[Unit]
+Description=ShopFlow catalog-api (FastAPI)
+Documentation=https://github.com/Atemkeng23/shopflow
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target postgresql.service redis-server.service
+
+[Service]
+Type=exec
+User=catalog
+Group=catalog
+WorkingDirectory=/opt/shopflow/catalog-api
+EnvironmentFile=/etc/shopflow/catalog-api.env
+ExecStart=/opt/shopflow/catalog-api/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=2
+
+# Filesystem
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+UMask=0077
+# Privileges
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=true
+RestrictSUIDSGID=true
+# Kernel
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+# Processes, memory, system calls
+ProtectProc=invisible
+ProcSubset=pid
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RemoveIPC=true
+DevicePolicy=closed
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# Network: only local services (PostgreSQL, Redis, nginx)
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
