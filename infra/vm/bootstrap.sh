@@ -350,6 +350,9 @@ harden_ssh() {
     config=$(mktemp)
     sed "s/@ADMIN_USER@/${ADMIN_USER}/" "${FILES_DIR}/ssh/10-shopflow-hardening.conf" >"${config}"
     if install_if_changed "${config}" /etc/ssh/sshd_config.d/10-shopflow-hardening.conf 644; then
+        # sshd -t needs /run/sshd, which ssh.service only creates when it starts. On Ubuntu 24.04
+        # sshd is socket-activated: on a fresh server nobody has connected yet, so it does not exist.
+        install -d -m 755 /run/sshd
         sshd -t || die "invalid SSH configuration, not applied"
         systemctl try-reload-or-restart ssh.service
     fi
