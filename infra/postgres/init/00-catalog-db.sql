@@ -1,0 +1,3 @@
+CREATE USER catalog WITH PASSWORD 'catalog';
+CREATE DATABASE catalog_db OWNER catalog;
+REVOKE CONNECT ON DATABASE catalog_db FROM PUBLIC;
