@@ -15,3 +15,18 @@ class ProductCreate(BaseModel):
 
 class Product(ProductCreate):
     id: int
+
+
+class ReservationItem(BaseModel):
+    product_id: int = Field(gt=0)
+    quantity: int = Field(ge=1)
+
+
+class ReservationRequest(BaseModel):
+    items: list[ReservationItem] = Field(min_length=1)
+
+
+class ReservedItem(BaseModel):
+    product_id: int
+    quantity: int
+    unit_price: Decimal

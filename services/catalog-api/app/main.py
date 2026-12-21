@@ -11,8 +11,13 @@ from redis import Redis
 
 from app.cache import create_redis_client
 from app.db import Base, create_database_engine
-from app.schemas import Product, ProductCreate
-from app.store import PostgresProductStore, ProductStore
+from app.schemas import Product, ProductCreate, ReservationRequest, ReservedItem
+from app.store import (
+    InsufficientStockError,
+    PostgresProductStore,
+    ProductNotFoundError,
+    ProductStore,
+)
 
 
 PRODUCTS_CACHE_KEY = "products:all"
@@ -47,22 +52,37 @@ def get_cache(request: Request) -> Redis | None:
     return getattr(request.app.state, "cache", None)
 
 
+def _check_key(provided: Optional[str], env_var: str, detail: str) -> None:
+    """Fails closed: a missing env var rejects every request."""
+    expected = os.environ.get(env_var)
+    if (
+        not provided
+        or not expected
+        or not secrets.compare_digest(provided.encode("utf-8"), expected.encode("utf-8"))
+    ):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=detail)
+
+
 def require_admin(
     admin_key: Optional[str] = Header(default=None, alias="X-Admin-Key"),
 ) -> None:
-    expected_key = os.environ.get("ADMIN_API_KEY")
-    if (
-        not admin_key
-        or not expected_key
-        or not secrets.compare_digest(
-            admin_key.encode("utf-8"),
-            expected_key.encode("utf-8"),
-        )
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or missing admin API key",
-        )
+    _check_key(admin_key, "ADMIN_API_KEY", "Invalid or missing admin API key")
+
+
+def require_internal(
+    internal_key: Optional[str] = Header(default=None, alias="X-Internal-Key"),
+) -> None:
+    """Service-to-service calls (orders-api). Separate from the admin key on purpose."""
+    _check_key(internal_key, "INTERNAL_API_KEY", "Invalid or missing internal API key")
+
+
+def invalidate_product_list(cache: Redis | None) -> None:
+    if cache is None:
+        return
+    try:
+        cache.delete(PRODUCTS_CACHE_KEY)
+    except redis.RedisError:
+        logger.warning("Redis cache invalidation failed", exc_info=True)
 
 
 app = FastAPI(title="catalog-api", version="0.1.0", lifespan=lifespan)
@@ -130,9 +150,26 @@ def create_product(
     cache: Redis | None = Depends(get_cache),
 ) -> Product:
     product = store.create(data)
-    if cache is not None:
-        try:
-            cache.delete(PRODUCTS_CACHE_KEY)
-        except redis.RedisError:
-            logger.warning("Redis cache invalidation failed", exc_info=True)
+    invalidate_product_list(cache)
     return product
+
+
+@app.post(
+    "/stock/reservations",
+    response_model=list[ReservedItem],
+    dependencies=[Depends(require_internal)],
+)
+def reserve_stock(
+    request: ReservationRequest,
+    store: ProductStore = Depends(get_store),
+    cache: Redis | None = Depends(get_cache),
+) -> list[ReservedItem]:
+    """Checks and decrements stock for all items atomically; returns current prices."""
+    try:
+        reserved = store.reserve(request.items)
+    except ProductNotFoundError as error:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error))
+    except InsufficientStockError as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
+    invalidate_product_list(cache)
+    return reserved
