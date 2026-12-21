@@ -118,8 +118,11 @@ install_postgresql() {
     log "Installing PostgreSQL 18 from the official repository"
     install -d -m 755 "$(dirname "${PGDG_KEY_FILE}")"
     curl -fsSL -o "${PGDG_KEY_FILE}" "${PGDG_KEY_URL}"
-    local fingerprint
-    fingerprint=$(gpg --show-keys --with-colons "${PGDG_KEY_FILE}" | awk -F: '/^fpr:/ {print $10; exit}')
+    local fingerprint gnupg_home
+    gnupg_home=$(mktemp -d)   # throwaway keyring: do not leave /root/.gnupg behind
+    fingerprint=$(GNUPGHOME="${gnupg_home}" gpg --show-keys --with-colons "${PGDG_KEY_FILE}" 2>/dev/null \
+        | awk -F: '/^fpr:/ {print $10; exit}')
+    rm -rf "${gnupg_home}"
     [[ "${fingerprint}" == "${PGDG_FINGERPRINT}" ]] \
         || die "PostgreSQL signing key fingerprint mismatch: got ${fingerprint}"
     info "signing key verified: ${fingerprint}"
@@ -357,7 +360,7 @@ harden_ssh() {
 configure_fail2ban() {
     log "fail2ban"
     if install_if_changed "${FILES_DIR}/fail2ban/shopflow-sshd.local" /etc/fail2ban/jail.d/shopflow-sshd.local 644; then
-        fail2ban-client -t >/dev/null
+        fail2ban-client -t >/dev/null 2>&1 || die "invalid fail2ban configuration: run fail2ban-client -t"
         restart_later fail2ban
     fi
     systemctl enable --now --quiet fail2ban
@@ -388,7 +391,8 @@ start_services() {
 
 wait_for() {
     local name=$1 url=$2 deadline=$((SECONDS + HEALTH_TIMEOUT_SECONDS))
-    until curl -fsS -o /dev/null "${url}"; do
+    # Connection errors are expected while the service starts: keep curl quiet.
+    until curl -fs -o /dev/null "${url}"; do
         ((SECONDS < deadline)) || die "${name} not healthy after ${HEALTH_TIMEOUT_SECONDS}s: journalctl -u ${name}"
         sleep 2
     done
