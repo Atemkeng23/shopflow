@@ -54,6 +54,16 @@ The script ends with a smoke test through nginx and prints where to find the adm
 | `files/journald/10-shopflow.conf` | `/etc/systemd/journald.conf.d/` |
 | `services/web/nginx/default.conf.template` (shared with development) | `/etc/nginx/sites-available/shopflow` |
 
+## Tested from scratch
+
+The script was validated by destroying the server and rebuilding it: `wsl --unregister`, fresh
+Ubuntu 24.04, SSH key injected (as cloud-init does), `git clone`, `bootstrap.sh` (about 2 minutes),
+then a second run that reports `nothing changed, nothing restarted`. Result: both services at
+0.9 SAFE (`systemd-analyze security`), shop reachable through nginx, key-only SSH.
+
+On WSL, keep a session open (`ssh shopflow-vm`) while using the server: WSL stops a distribution
+a few seconds after its last session closes.
+
 ## Known limitations
 
 - Single server: a crash means a few seconds of downtime (systemd restarts the service).

@@ -30,6 +30,18 @@ CATALOG_INTERNAL_KEY=dev-internal ./mvnw spring-boot:run
 `INTERNAL_API_KEY` (catalog-api) and `CATALOG_INTERNAL_KEY` (orders-api) must have the same value.
 nginx routes `/api/catalog/*` to catalog-api, `/api/orders*` to orders-api, and blocks `/api/catalog/stock/*` (internal only).
 
+## Deploy on a Linux server
+
+One idempotent script turns a fresh Ubuntu 24.04 server into a running, hardened ShopFlow host
+(systemd services, nginx, PostgreSQL 18, Redis, ufw, key-only SSH, fail2ban, bounded logs):
+
+```bash
+git clone https://github.com/Atemkeng23/shopflow.git
+sudo ADMIN_USER="$USER" bash shopflow/infra/vm/bootstrap.sh
+```
+
+Details in [infra/vm/README.md](infra/vm/README.md). Tested by destroying the server and rebuilding it from scratch.
+
 ## Tests
 
 | Scope | Command | Count |
@@ -55,4 +67,7 @@ They follow the **Page Object Model**: `tests/e2e/pages/` holds one class per pa
 | A hung catalog-api made orders return 500 instead of 503 | A read timeout while extracting the response body surfaces as a plain `RestClientException`, not `ResourceAccessException` | Catch `RestClientException` in `CatalogClient`; verified with a socket that accepts connections and never answers |
 | End-to-end suite took 39 s for 6 short tests | 6 parallel Chromium workers fighting for CPU with the JVM, plus `localhost` trying IPv6 (`::1`) before IPv4 | Cap workers (3 locally, 2 in CI) and default to `127.0.0.1`: 3.6 s |
 | FastAPI `TestClient` deprecation warning | Starlette moved its test client to `httpx2` | Use `httpx2` in `requirements-dev.txt`; run pytest with `-W error::DeprecationWarning` |
+| SSH key rejected although `authorized_keys` looked correct | Piping the key from Windows PowerShell 5.1 into the server added a UTF-8 BOM and CRLF line endings, invisible on screen | Inspect bytes with `od -c` / `cat -A`; strip with `sed` / `tr -d '\r'`; write files from PowerShell with `UTF8Encoding($false)` |
+| Hand-written sshd config was not tested by `sshd -t` on the new server: `Missing privilege separation directory: /run/sshd` | Ubuntu 24.04 starts sshd on the first connection (socket activation); on a fresh server `/run/sshd` does not exist yet. The rehearsal on the hand-built VM could not catch it | `bootstrap.sh` creates `/run/sshd` before `sshd -t`. Lesson: test deployment scripts on a server rebuilt from scratch |
+| The shop stopped answering in the browser after the deployment lab | WSL shuts a distribution down a few seconds after its last session closes; a real server keeps running | Keep a session open (`ssh shopflow-vm`) while using the WSL server |
 | After merging two stacked PRs, a deleted file came back and README sections were duplicated | The first PR was squash-merged, but the second branch still carried its original commits, so the squash of the second one combined both histories badly | Compare `main` with the reviewed branch tip (`git diff <tip> main`) after a merge; restore the reviewed state (#20). Next time: rebase the dependent branch onto `main` before merging, or do not stack PRs |
