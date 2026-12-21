@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.shopflow.orders.catalog.CatalogClient;
-import com.shopflow.orders.catalog.CatalogClient.ReservationItem;
-import com.shopflow.orders.catalog.CatalogClient.ReservedItem;
+import com.shopflow.orders.catalog.ReservationItem;
+import com.shopflow.orders.catalog.ReservedItem;
 import com.shopflow.orders.order.dto.CreateOrderRequest;
 import com.shopflow.orders.order.dto.OrderResponse;
 
