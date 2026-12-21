@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopFlow</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>ShopFlow</h1>
+    <form id="customer-form" class="customer">
+      <label for="customer">Your name</label>
+      <input id="customer" name="customer" autocomplete="nickname" placeholder="e.g. alice" required>
+    </form>
+  </header>
+
+  <main class="layout">
+    <section aria-labelledby="products-title">
+      <h2 id="products-title">Products</h2>
+      <p id="products-message" class="muted" role="status"></p>
+      <ul id="products" class="products"></ul>
+    </section>
+
+    <aside aria-labelledby="cart-title" class="cart">
+      <h2 id="cart-title">Cart</h2>
+      <ul id="cart-lines" class="cart-lines"></ul>
+      <p id="cart-empty" class="muted">Your cart is empty.</p>
+      <p class="total">Total <strong id="cart-total">€0.00</strong></p>
+      <button id="place-order" type="button" class="primary" disabled>Place order</button>
+      <p id="order-message" role="status" aria-live="polite"></p>
+    </aside>
+
+    <section aria-labelledby="orders-title" class="orders">
+      <h2 id="orders-title">My orders</h2>
+      <p id="orders-message" class="muted" role="status"></p>
+      <ul id="orders" class="order-list"></ul>
+    </section>
+  </main>
+
+  <dialog id="product-dialog" aria-labelledby="dialog-name">
+    <h2 id="dialog-name"></h2>
+    <p id="dialog-description"></p>
+    <p><span id="dialog-price" class="price"></span> · <span id="dialog-stock"></span></p>
+    <div class="dialog-actions">
+      <button id="dialog-add" type="button" class="primary">Add to cart</button>
+      <button id="dialog-close" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <template id="product-template">
+    <li class="product">
+      <button type="button" class="product-name link"></button>
+      <p class="product-description muted"></p>
+      <p><span class="price"></span> <span class="stock"></span></p>
+      <button type="button" class="add">Add to cart</button>
+    </li>
+  </template>
+</body>
+</html>

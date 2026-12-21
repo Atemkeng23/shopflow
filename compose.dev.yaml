@@ -15,5 +15,20 @@ services:
     ports:
       - "6379:6379"
 
+  # Front + reverse proxy. The APIs run on the host during development
+  # (uvicorn on 8000, Spring Boot on 8080), reached through host.docker.internal.
+  web:
+    image: nginx:1.30-alpine
+    ports:
+      - "8088:80"
+    environment:
+      CATALOG_UPSTREAM: http://host.docker.internal:8000
+      ORDERS_UPSTREAM: http://host.docker.internal:8080
+    volumes:
+      - ./services/web/public:/usr/share/nginx/html:ro
+      - ./services/web/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 volumes:
   postgres_data:

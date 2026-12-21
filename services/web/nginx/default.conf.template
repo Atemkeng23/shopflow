@@ -1,0 +1,45 @@
+# nginx: serves the static front and proxies /api/* to the services.
+# ${CATALOG_UPSTREAM} and ${ORDERS_UPSTREAM} are filled in from environment variables
+# at container start (nginx image "templates" feature), so the same file works with
+# Docker Compose, Kubernetes or a VM.
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Basic hardening for the front
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'" always;
+
+    proxy_connect_timeout 2s;
+    proxy_read_timeout 10s;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # Internal service-to-service endpoint: never reachable from the internet.
+    location /api/catalog/stock/ {
+        return 404;
+    }
+
+    # /api/catalog/products -> catalog-api /products
+    location /api/catalog/ {
+        proxy_pass ${CATALOG_UPSTREAM}/;
+    }
+
+    # /api/orders?customerId=... -> orders-api /orders?customerId=...
+    location /api/orders {
+        rewrite ^/api(/orders.*)$ $1 break;
+        proxy_pass ${ORDERS_UPSTREAM};
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
