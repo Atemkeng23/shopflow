@@ -1,0 +1,9 @@
+# Ban an IP on the SSH port only, after 3 failures within 10 minutes, for 15 minutes.
+# Without [application=OpenSSH], the ufw action would block every port of that IP.
+[sshd]
+enabled   = true
+backend   = systemd
+banaction = ufw[application=OpenSSH]
+maxretry  = 3
+findtime  = 10m
+bantime   = 15m
