@@ -37,7 +37,7 @@ flowchart LR
 | nginx → catalog-api (`/api/catalog/*`) | Path-based routing: the browser talks to one origin, so no CORS setup is needed and the backend services stay private. |
 | nginx → orders-api (`/api/orders/*`) | Same reason. nginx also gives one place for TLS, rate limiting and access logs later on. |
 | orders-api → catalog-api | Before an order is created, orders-api checks that the product exists and is in stock. The catalog owns product data, so orders-api asks through the API instead of reading the catalog tables. |
-| catalog-api → Redis | The product list is read far more often than it changes, so it is cached (short TTL, invalidated when a product is created or updated). Orders are not cached: they are written often and must always be up to date for the customer. |
+| catalog-api → Redis | The product list is read far more often than it changes, so it is cached. Orders are not cached: they are written often and must always be up to date for the customer. Details in [Product list cache](#product-list-cache). |
 | catalog-api → PostgreSQL (`catalog_db`) | Products and stock are stored durably. |
 | orders-api → PostgreSQL (`orders_db`) | Orders and order lines are stored durably. |
 
@@ -50,6 +50,21 @@ Each service owns its own database (`catalog_db`, `orders_db`) with its own user
 - **Why a database per service:** services stay loosely coupled. orders-api cannot depend on the catalog's table layout, so the catalog can change its schema without breaking orders. This is the "database per service" pattern of microservices.
 - **Why a single server:** it keeps cost and operations simple for a learning project (one RDS instance on AWS, one container locally). Splitting into two servers later is only a connection-string change.
 - **Trade-off:** there are no SQL joins or shared transactions between orders and products. The stock check is a network call, and the order stores a copy of the price at purchase time.
+
+### Product list cache
+
+`GET /products` uses the cache-aside pattern (`services/catalog-api/app/cache.py`):
+
+| Setting | Value | Where |
+|---|---|---|
+| Key | `products:all` (the whole list, one JSON value) | `PRODUCTS_CACHE_KEY` |
+| TTL | **60 seconds** | `PRODUCTS_CACHE_TTL_SECONDS` |
+| Redis timeout | 0.5 s (connect and read) | `REDIS_TIMEOUT_SECONDS` |
+
+- **Read:** a hit returns the cached list without touching PostgreSQL; a miss reads PostgreSQL and stores the result for 60 s.
+- **Invalidation:** the key is deleted when a product is created (`POST /products`) and when stock is reserved (`POST /stock/reservations`), so new products and stock changes appear immediately. The TTL is only a safety net if an invalidation fails.
+- **Redis is optional:** without `REDIS_URL`, or when Redis fails or is slower than the timeout, every request is a miss and the API answers from PostgreSQL. Cache errors are logged, never returned to the client.
+- `GET /products/{id}` is not cached: it is the source of truth for the detail page and the stock shown before buying.
 
 ### Placing an order: stock reservation
 
