@@ -1,6 +1,5 @@
 package com.shopflow.orders.catalog;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,11 +11,11 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 /** Calls catalog-api to check and reserve stock. Translates HTTP failures into domain exceptions. */
 @Component
 public class CatalogClient {
+
+    static final String RESERVATIONS_PATH = "/stock/reservations";
 
     private static final Logger log = LoggerFactory.getLogger(CatalogClient.class);
 
@@ -26,32 +25,23 @@ public class CatalogClient {
         this.restClient = catalogRestClient;
     }
 
-    public record ReservationItem(@JsonProperty("product_id") Long productId, int quantity) {
+    private record ReservationRequest(List<ReservationItem> items) {
     }
 
-    public record ReservedItem(
-            @JsonProperty("product_id") Long productId,
-            int quantity,
-            @JsonProperty("unit_price") BigDecimal unitPrice) {
-    }
-
-    record ReservationRequest(List<ReservationItem> items) {
-    }
-
-    record CatalogError(String detail) {
+    private record CatalogError(String detail) {
     }
 
     /**
      * Reserves stock for all items at once (all or nothing) and returns the catalog prices.
      *
-     * @throws UnknownProductException    a product does not exist (catalog 404)
-     * @throws InsufficientStockException not enough stock for a product (catalog 409)
+     * @throws UnknownProductException     a product does not exist (catalog 404)
+     * @throws InsufficientStockException  not enough stock for a product (catalog 409)
      * @throws CatalogUnavailableException catalog-api is down, too slow, or failed
      */
     public List<ReservedItem> reserve(List<ReservationItem> items) {
         try {
             ReservedItem[] reserved = restClient.post()
-                    .uri("/stock/reservations")
+                    .uri(RESERVATIONS_PATH)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(new ReservationRequest(items))
                     .retrieve()
@@ -74,14 +64,15 @@ public class CatalogClient {
         }
     }
 
+    /** The "detail" field of catalog-api's error body, or the HTTP status text if there is none. */
     private static String detailOf(RestClientResponseException e) {
         try {
             CatalogError error = e.getResponseBodyAs(CatalogError.class);
             if (error != null && error.detail() != null) {
                 return error.detail();
             }
-        } catch (RuntimeException ignored) {
-            // body was not the expected JSON; fall back to the status text
+        } catch (RuntimeException notTheExpectedJson) {
+            // fall through to the status text
         }
         return e.getStatusText();
     }

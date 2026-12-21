@@ -1,15 +1,19 @@
+"""API contracts (Pydantic). Validation rules live here, so invalid input never reaches a store."""
+
 from decimal import Decimal
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
+
+MAX_PRICE_DIGITS = 10
+PRICE_DECIMAL_PLACES = 2
 
 
 class ProductCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1)
-    description: Optional[str] = None
-    price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    description: str | None = None
+    price: Decimal = Field(gt=0, max_digits=MAX_PRICE_DIGITS, decimal_places=PRICE_DECIMAL_PLACES)
     stock: int = Field(ge=0)
 
 

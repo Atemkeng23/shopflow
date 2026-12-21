@@ -10,6 +10,9 @@ import org.springframework.web.client.RestClient;
 @EnableConfigurationProperties(CatalogProperties.class)
 class CatalogClientConfig {
 
+    /** Shared secret header checked by catalog-api on internal endpoints. */
+    static final String INTERNAL_KEY_HEADER = "X-Internal-Key";
+
     /**
      * Every network call needs a timeout: without one, a catalog-api that hangs
      * would block order requests (and their threads) indefinitely.
@@ -22,7 +25,7 @@ class CatalogClientConfig {
         return RestClient.builder()
                 .baseUrl(properties.apiUrl())
                 .requestFactory(requestFactory)
-                .defaultHeader("X-Internal-Key", properties.internalKey())
+                .defaultHeader(INTERNAL_KEY_HEADER, properties.internalKey())
                 .build();
     }
 }

@@ -1,0 +1,9 @@
+{
+  "name": "shopflow-web",
+  "private": true,
+  "type": "module",
+  "description": "ShopFlow front: static files served by nginx. No build step, no runtime dependency.",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

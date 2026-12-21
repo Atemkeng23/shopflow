@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.shopflow.orders.TestcontainersConfiguration;
 import com.shopflow.orders.catalog.CatalogClient;
-import com.shopflow.orders.catalog.CatalogClient.ReservedItem;
+import com.shopflow.orders.catalog.ReservedItem;
 
 /**
  * Full application against a real PostgreSQL (Testcontainers). Only catalog-api is replaced,

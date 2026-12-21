@@ -1,7 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, get_cache, get_store
+from app.dependencies import get_cache, get_store
+from app.main import app
 from app.store import InMemoryProductStore
 
 

@@ -16,8 +16,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import com.shopflow.orders.catalog.CatalogClient.ReservationItem;
-import com.shopflow.orders.catalog.CatalogClient.ReservedItem;
+import com.shopflow.orders.catalog.ReservationItem;
+import com.shopflow.orders.catalog.ReservedItem;
 import com.sun.net.httpserver.HttpServer;
 
 /**
@@ -48,9 +48,9 @@ class CatalogClientTest {
     /** Starts a stub catalog-api that answers every reservation with the given status and body. */
     private CatalogClient stubCatalog(int status, String json) throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/stock/reservations", exchange -> {
+        server.createContext(CatalogClient.RESERVATIONS_PATH, exchange -> {
             receivedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-            receivedKey.set(exchange.getRequestHeaders().getFirst("X-Internal-Key"));
+            receivedKey.set(exchange.getRequestHeaders().getFirst(CatalogClientConfig.INTERNAL_KEY_HEADER));
             byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(status, bytes.length);

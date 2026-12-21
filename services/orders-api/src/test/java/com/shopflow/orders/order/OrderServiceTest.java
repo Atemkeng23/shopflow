@@ -18,8 +18,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.shopflow.orders.catalog.CatalogClient;
-import com.shopflow.orders.catalog.CatalogClient.ReservationItem;
-import com.shopflow.orders.catalog.CatalogClient.ReservedItem;
+import com.shopflow.orders.catalog.ReservationItem;
+import com.shopflow.orders.catalog.ReservedItem;
 import com.shopflow.orders.catalog.CatalogUnavailableException;
 import com.shopflow.orders.catalog.InsufficientStockException;
 import com.shopflow.orders.catalog.UnknownProductException;
