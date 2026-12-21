@@ -23,7 +23,7 @@ flowchart LR
     user -- "HTTP :80" --> nginx
     nginx -- "/api/catalog/*" --> catalog
     nginx -- "/api/orders/*" --> orders
-    orders -- "GET /products/{id}<br/>stock check" --> catalog
+    orders -- "POST /stock/reservations<br/>stock check + prices" --> catalog
     catalog -- "cache product list" --> redis
     catalog -- "catalog_db" --> pg
     orders -- "orders_db" --> pg
@@ -50,6 +50,41 @@ Each service owns its own database (`catalog_db`, `orders_db`) with its own user
 - **Why a database per service:** services stay loosely coupled. orders-api cannot depend on the catalog's table layout, so the catalog can change its schema without breaking orders. This is the "database per service" pattern of microservices.
 - **Why a single server:** it keeps cost and operations simple for a learning project (one RDS instance on AWS, one container locally). Splitting into two servers later is only a connection-string change.
 - **Trade-off:** there are no SQL joins or shared transactions between orders and products. The stock check is a network call, and the order stores a copy of the price at purchase time.
+
+### Placing an order: stock reservation
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant O as orders-api
+    participant K as catalog-api
+    participant DB as catalog_db
+    C->>O: POST /orders {customerId, lines[productId, quantity]}
+    O->>K: POST /stock/reservations (X-Internal-Key, 2 s timeout)
+    K->>DB: SELECT ... FOR UPDATE (rows locked in id order)
+    alt every product exists and has enough stock
+        K->>DB: decrement stock, COMMIT
+        K-->>O: 200 [productId, quantity, unitPrice]
+        O->>O: save order with catalog prices
+        O-->>C: 201 Created + Location
+    else unknown product
+        K-->>O: 404
+        O-->>C: 422, nothing saved
+    else not enough stock
+        K-->>O: 409
+        O-->>C: 409, nothing saved
+    else catalog down, too slow or failing
+        O-->>C: 503, nothing saved
+    end
+```
+
+- **Prices come from the catalog**, never from the client: a client cannot choose what it pays.
+- **All or nothing:** the reservation checks every line before changing any stock, in a single database transaction.
+- **No overselling:** `SELECT ... FOR UPDATE` locks the product rows until the commit. Tested with 5 concurrent orders for the last 3 items: exactly 3 succeeded and the stock ended at 0.
+- **Fail closed:** without a stock check there is no order. A 2-second timeout on the call means a hung catalog-api returns a fast 503 instead of blocking order requests.
+- **Internal key:** `/stock/reservations` changes stock, so it requires `X-Internal-Key`, a secret shared only by the two services and separate from the admin key.
+
+**Known limitation:** the reservation and the order are saved in two different databases, so there is no shared transaction. If orders-api fails *after* catalog-api reserved the stock (crash, database error, or the response arriving after the timeout), that stock stays decremented without an order. A production system would fix this with a saga (a compensating "release stock" call) or with reservations that expire unless confirmed, and an idempotency key so a retried order is not reserved twice.
 
 ### How orders-api finds catalog-api
 
