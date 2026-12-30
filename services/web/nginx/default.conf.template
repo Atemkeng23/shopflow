@@ -1,10 +1,10 @@
 # nginx: serves the static front and proxies /api/* to the services.
-# ${CATALOG_UPSTREAM} and ${ORDERS_UPSTREAM} are filled in from environment variables
+# ${NGINX_PORT}, ${CATALOG_UPSTREAM} and ${ORDERS_UPSTREAM} are filled in from environment variables
 # at container start (nginx image "templates" feature), so the same file works with
 # Docker Compose, Kubernetes or a VM.
 
 server {
-    listen 80;
+    listen ${NGINX_PORT};
     server_name _;
 
     root /usr/share/nginx/html;
