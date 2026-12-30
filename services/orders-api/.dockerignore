@@ -1,0 +1,16 @@
+# Only mvnw, .mvn/, pom.xml and src/ are needed to build the image.
+
+# Build output from local runs (old 55 MB jars)
+target/
+
+# Windows wrapper and IDE files
+mvnw.cmd
+.idea/
+.vscode/
+*.iml
+HELP.md
+
+# Never in an image
+.env
+Dockerfile
+.dockerignore
