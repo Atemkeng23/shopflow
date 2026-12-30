@@ -39,9 +39,9 @@ body:
       label: Acceptance criteria
       description: Testable statements, one per checkbox. Include the error cases (404, 409, 422...).
       value: |
-        - [ ]
-        - [ ]
-        - [ ]
+        - [ ] Happy path: ...
+        - [ ] Error case: ... returns 4xx with a clear message
+        - [ ] Shown in the page: ...
     validations:
       required: true
 
