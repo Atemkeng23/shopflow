@@ -1,0 +1,21 @@
+# Only requirements.txt and app/ are needed in the image. Everything else stays out of the build context.
+
+# Local virtualenv: 300 MB, built for Windows, useless in a Linux image
+.venv/
+
+# Caches
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Tests and dev tooling: the production image only runs the app
+tests/
+pytest.ini
+requirements-dev.txt
+ruff.toml
+
+# Never in an image
+.env
+Dockerfile
+.dockerignore
