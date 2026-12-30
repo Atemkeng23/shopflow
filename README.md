@@ -11,9 +11,48 @@ Built step by step to practice DevOps (Docker, CI/CD, AWS, Terraform, Ansible, K
 - `tests/e2e/`: Playwright end-to-end tests
 - `docs/`: architecture, [clean code conventions](docs/clean-code.md) and the [definition of done](docs/definition-of-done.md)
 
+## Run the whole shop with Docker
+
+You only need Docker (Docker Desktop on Windows or macOS). Python, Java and Node are not required.
+
+```bash
+cp .env.example .env            # then replace the two keys with your own values
+docker compose up -d --build    # builds the three images and starts everything
+```
+
+Open http://localhost:8088 once `docker compose ps` shows every service as `healthy`. The first run takes
+longer, because Docker downloads the base images and the Maven and pip dependencies.
+
+| Service | Image | Used by |
+|---|---|---|
+| `web` | `shopflow/web:dev` (nginx, non-root) | your browser, on port 8088 (the only published port) |
+| `catalog-api` | `shopflow/catalog-api:dev` | `web` and `orders-api` |
+| `orders-api` | `shopflow/orders-api:dev` | `web` |
+| `postgres` | `postgres:18-alpine` | the two APIs |
+| `redis` | `redis:8-alpine` | `catalog-api` |
+
+The containers share two networks. `frontend` connects `web` to the APIs, and `backend`, which has no
+route to the outside, connects the APIs to PostgreSQL and Redis. The front cannot reach the database:
+from `web`, the name `postgres` does not resolve.
+
+Services start in dependency order: PostgreSQL and Redis first, then catalog-api, orders-api and
+finally nginx, each one waiting until the previous ones report `healthy`. Compose refuses to start if
+a variable from `.env` is missing, so a forgotten key shows up at launch and not on the first order.
+
+```bash
+docker compose ps                   # state and health of each service
+docker compose logs -f orders-api   # follow one service's logs
+docker compose down                 # stop and remove the containers, keep the data
+docker compose down -v              # also delete the database volume: every product and order is lost
+```
+
+nginx looks up the API addresses once, when it starts. If you rebuild or recreate an API container, it
+may get a new address, so run `docker compose restart web` afterwards.
+
 ## Run it locally
 
-Until the Docker images exist (step 7), the APIs run on the host and PostgreSQL, Redis and nginx run in Docker.
+To work on the code of an API, run that API on the host and PostgreSQL, Redis and nginx in Docker
+with `compose.dev.yaml`. Stop the full stack first (`docker compose down`), because both use port 8088.
 
 ```bash
 # 1. Databases, cache and nginx (front on http://localhost:8088)
@@ -99,3 +138,4 @@ The tests follow the **Page Object Model**. `tests/e2e/pages/` holds one class p
 | After merging two stacked PRs, a deleted file came back and README sections were duplicated | The first PR was squash-merged, but the second branch still carried its original commits, so the squash of the second one combined both histories badly | Compare `main` with the reviewed branch tip (`git diff <tip> main`) after a merge; restore the reviewed state (#20). Next time: rebase the dependent branch onto `main` before merging, or do not stack PRs |
 | The ruleset file allowed merge commits only, while GitHub still enforced squash merges and linear history | #31 edited `.github/rulesets/protect-main.json` but the ruleset was never re-applied with `gh api`, so the repository described one rule and GitHub enforced another | Reverted to squash (#32), so the file matches the live ruleset again. A change to the file must be followed by `gh api -X PUT .../rulesets/<id> --input ...`; a CI check comparing both is planned for step 8 |
 | A PR fix pushed after the merge never reached `main` | The commit was pushed a minute after the PR was merged; the push recreated the deleted branch instead | Check the list of commits in the merged PR before calling it done; the fix was cherry-picked into #29 |
+| The order form returned a 405 when the web container ran without orders-api | The Docker DNS did not know `orders-api`, so the lookup went to the home router, which answers 127.0.0.1 for any unknown name: nginx proxied the order to itself | Start the whole stack with `docker compose up`, which creates every service and starts nginx last (`depends_on` with `service_healthy`). `nslookup` of a made-up name shows whether your network does this |
