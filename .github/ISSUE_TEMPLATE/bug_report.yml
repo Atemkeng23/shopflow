@@ -1,0 +1,76 @@
+name: Bug report
+description: Something does not work as expected
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! A bug that can be reproduced is a bug that can be fixed:
+        please be precise in the steps below.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - catalog-api
+        - orders-api
+        - web (front, nginx)
+        - infra (server, bootstrap.sh)
+        - tests / CI
+        - not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The observed behaviour, with the exact error message or HTTP status.
+      placeholder: "POST /orders returned 500 instead of 409 when the stock ran out."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps that anyone can follow to see the bug.
+      placeholder: |
+        1. Create a product with stock 1
+        2. Order it twice
+        3. See the response of the second order
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: For example `journalctl -u shopflow-orders -n 50`. Remove any secret first.
+      render: shell
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Output of `git log --oneline -1`, or the deployed release.
+      placeholder: "4216931"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this bug is not reported yet
+          required: true
+        - label: The logs and screenshots above contain no secret (keys, passwords, tokens)
+          required: true

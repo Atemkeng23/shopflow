@@ -1,0 +1,65 @@
+name: User story
+description: A feature described from the user's point of view
+title: "US-: "
+labels: ["user-story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One story = one value for one kind of user. If the acceptance criteria do not fit
+        on one screen, split the story.
+
+  - type: input
+    id: as-a
+    attributes:
+      label: As a
+      placeholder: "shopper"
+    validations:
+      required: true
+
+  - type: input
+    id: i-want
+    attributes:
+      label: I want
+      placeholder: "to see the orders I placed"
+    validations:
+      required: true
+
+  - type: input
+    id: so-that
+    attributes:
+      label: So that
+      placeholder: "I can follow my purchases"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: Testable statements, one per checkbox. Include the error cases (404, 409, 422...).
+      value: |
+        - [ ] Happy path: ...
+        - [ ] Error case: ... returns 4xx with a clear message
+        - [ ] Shown in the page: ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: services
+    attributes:
+      label: Services involved
+      multiple: true
+      options:
+        - catalog-api
+        - orders-api
+        - web (front, nginx)
+        - infra
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Out of scope, open questions, links to docs or designs.

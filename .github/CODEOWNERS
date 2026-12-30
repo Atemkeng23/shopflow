@@ -1,0 +1,14 @@
+# Who reviews what. GitHub automatically requests a review from the owners of the changed paths.
+# The LAST matching pattern wins, so put the general rule first and the specific ones after.
+# In a team, owners would be teams (for example @shopflow/backend); here there is one maintainer.
+
+*                       @Atemkeng23
+
+/services/catalog-api/  @Atemkeng23
+/services/orders-api/   @Atemkeng23
+/services/web/          @Atemkeng23
+/tests/e2e/             @Atemkeng23
+
+# Infrastructure and repository rules: changes here can break production or weaken security.
+/infra/                 @Atemkeng23
+/.github/               @Atemkeng23
