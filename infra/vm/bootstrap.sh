@@ -298,13 +298,13 @@ configure_nginx() {
         info "front updated in ${WEB_DIR}"
     fi
 
-    # Same template as in development. Only our two variables are substituted:
+    # Same template as in development. Only our three variables are substituted:
     # nginx's own variables ($host, $remote_addr...) must survive.
     local site
     site=$(mktemp)
     # shellcheck disable=SC2016 # the single quotes are intended: envsubst gets the variable NAMES
-    CATALOG_UPSTREAM="http://127.0.0.1:${CATALOG_PORT}" ORDERS_UPSTREAM="http://127.0.0.1:${ORDERS_PORT}" \
-        envsubst '${CATALOG_UPSTREAM} ${ORDERS_UPSTREAM}' \
+    NGINX_PORT=80 CATALOG_UPSTREAM="http://127.0.0.1:${CATALOG_PORT}" ORDERS_UPSTREAM="http://127.0.0.1:${ORDERS_PORT}" \
+        envsubst '${NGINX_PORT} ${CATALOG_UPSTREAM} ${ORDERS_UPSTREAM}' \
         <"${REPO_ROOT}/services/web/nginx/default.conf.template" \
         | sed "s#/usr/share/nginx/html#${WEB_DIR}#" >"${site}"
     local changed=false
