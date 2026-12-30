@@ -29,15 +29,21 @@ CATALOG_INTERNAL_KEY=dev-internal ./mvnw spring-boot:run
 ```
 
 `INTERNAL_API_KEY` (catalog-api) and `CATALOG_INTERNAL_KEY` (orders-api) must have the same value.
+The passwords and keys on this page and in `compose.dev.yaml` and `infra/postgres/init/` (`catalog`,
+`dev-admin`, `dev-internal`) only open a local development stack. Production secrets are generated on
+the server and never committed (see [infra/vm/README.md](infra/vm/README.md)).
 nginx routes `/api/catalog/*` to catalog-api, `/api/orders*` to orders-api, and blocks `/api/catalog/stock/*` (internal only).
 
 ## Before your first commit
 
-Every commit goes through [pre-commit](https://pre-commit.com) hooks (`.pre-commit-config.yaml`):
-file hygiene (trailing spaces, final newline, LF line endings, valid YAML/JSON, no private key,
-executable bits), ruff for Python, ShellCheck for shell scripts and Prettier for JavaScript,
-TypeScript, CSS and HTML. A commit that fails a check is refused; most hooks fix the files
-themselves, so you only have to `git add` them again.
+Every commit goes through the [pre-commit](https://pre-commit.com) hooks listed in
+`.pre-commit-config.yaml`. Gitleaks scans the staged changes for secrets first (rules and exceptions
+in `.gitleaks.toml`). The other hooks check basic file hygiene (trailing spaces, final newline, LF
+line endings, valid YAML and JSON, no private key, executable bits), then run ruff on Python,
+ShellCheck on shell scripts and Prettier on JavaScript, TypeScript, CSS and HTML.
+
+If a check fails, Git refuses the commit. Most hooks fix the files themselves: `git add` them again
+and commit.
 
 ```bash
 python -m pip install pre-commit==4.7.0
@@ -45,8 +51,9 @@ python -m pre_commit install          # once per clone: installs .git/hooks/pre-
 python -m pre_commit run --all-files  # check the whole repository
 ```
 
-The commit that first formatted the whole code base is listed in `.git-blame-ignore-revs`, so
-`git blame` skips it: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+`.git-blame-ignore-revs` lists the commit that reformatted the whole code base. GitHub skips it in
+its blame view. To skip it locally too, run once per clone:
+`git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Deploy on a Linux server
 
