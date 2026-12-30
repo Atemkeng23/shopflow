@@ -29,14 +29,18 @@ CATALOG_INTERNAL_KEY=dev-internal ./mvnw spring-boot:run
 ```
 
 `INTERNAL_API_KEY` (catalog-api) and `CATALOG_INTERNAL_KEY` (orders-api) must have the same value.
+The passwords and keys on this page and in `compose.dev.yaml` and `infra/postgres/init/` (`catalog`,
+`dev-admin`, `dev-internal`) only open a local development stack. Production secrets are generated on
+the server and never committed (see [infra/vm/README.md](infra/vm/README.md)).
 nginx routes `/api/catalog/*` to catalog-api, `/api/orders*` to orders-api, and blocks `/api/catalog/stock/*` (internal only).
 
 ## Before your first commit
 
 Every commit goes through the [pre-commit](https://pre-commit.com) hooks listed in
-`.pre-commit-config.yaml`. They check basic file hygiene (trailing spaces, final newline, LF line
-endings, valid YAML and JSON, no private key, executable bits), then run ruff on Python, ShellCheck
-on shell scripts and Prettier on JavaScript, TypeScript, CSS and HTML.
+`.pre-commit-config.yaml`. Gitleaks scans the staged changes for secrets first (rules and exceptions
+in `.gitleaks.toml`). The other hooks check basic file hygiene (trailing spaces, final newline, LF
+line endings, valid YAML and JSON, no private key, executable bits), then run ruff on Python,
+ShellCheck on shell scripts and Prettier on JavaScript, TypeScript, CSS and HTML.
 
 If a check fails, Git refuses the commit. Most hooks fix the files themselves: `git add` them again
 and commit.

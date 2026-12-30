@@ -1,0 +1,16 @@
+# Gitleaks: the default rules (about 200 secret formats) plus narrow, justified exceptions.
+# Scan the Git history:     gitleaks git .
+# Scan files on disk:       gitleaks dir .
+title = "ShopFlow"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Third-party code and build output: ignored by Git, only scanned by 'gitleaks dir'"
+paths = [
+  '''(^|/)\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)target/''',
+  '''^tests/e2e/(test-results|playwright-report)/''',
+]

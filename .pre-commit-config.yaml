@@ -3,6 +3,12 @@
 #   run on the whole repo:  python -m pre_commit run --all-files
 # Versions are pinned (rev); `pre-commit autoupdate` bumps them in a reviewed PR.
 repos:
+  # Secrets: about 200 known formats (AWS, GitHub, Slack...) plus entropy, configured in .gitleaks.toml
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
   # Generic file hygiene
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
