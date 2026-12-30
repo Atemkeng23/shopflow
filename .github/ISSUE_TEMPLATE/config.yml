@@ -1,0 +1,6 @@
+# Every issue goes through a form: no blank issues.
+blank_issues_enabled: false
+contact_links:
+  - name: Architecture and design decisions
+    url: https://github.com/Atemkeng23/shopflow/blob/main/docs/architecture.md
+    about: Read how the services fit together before proposing a change.
