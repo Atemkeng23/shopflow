@@ -5,10 +5,11 @@ Built step by step to practice DevOps (Docker, CI/CD, AWS, Terraform, Ansible, K
 
 ## Repository layout
 
-- `services/` — catalog-api, orders-api, web
-- `infra/` — Terraform and Ansible
-- `k8s/` — Kubernetes manifests and Helm chart
-- `docs/` — architecture and project docs ([clean code conventions](docs/clean-code.md))
+- `services/`: catalog-api, orders-api and the web front
+- `infra/`: server deployment (`vm/`) and PostgreSQL init scripts; Terraform and Ansible come later
+- `k8s/`: Kubernetes manifests and Helm chart (step 11)
+- `tests/e2e/`: Playwright end-to-end tests
+- `docs/`: architecture, [clean code conventions](docs/clean-code.md) and the [definition of done](docs/definition-of-done.md)
 
 ## Run it locally
 
@@ -40,7 +41,7 @@ git clone https://github.com/Atemkeng23/shopflow.git
 sudo ADMIN_USER="$USER" bash shopflow/infra/vm/bootstrap.sh
 ```
 
-Details in [infra/vm/README.md](infra/vm/README.md). Tested by destroying the server and rebuilding it from scratch.
+The details are in [infra/vm/README.md](infra/vm/README.md). I tested the script by destroying the server and rebuilding it from scratch.
 
 ## Tests
 
@@ -51,9 +52,9 @@ Details in [infra/vm/README.md](infra/vm/README.md). Tested by destroying the se
 | Front (cart model, money) | `cd services/web && npm test` (Node's built-in runner, no dependency) | 15 |
 | End-to-end (browser) | `cd tests/e2e && npm ci && npx playwright install chromium && npm run typecheck && E2E_ADMIN_KEY=dev-admin npx playwright test` | 7 |
 
-The end-to-end tests drive a real Chromium through nginx: browse, product details, cart (quantities, exact total, remove, survives reload), order confirmation, stock decrease, "My orders", out-of-stock conflict, and an XSS check.
+The end-to-end tests drive a real Chromium through nginx: browse, product details, cart (quantities, exact total, remove, survives reload), order confirmation, stock decrease, "My orders", out-of-stock conflict, and an XSS check. Each test creates its own uniquely named products, so it never depends on existing data. Those products stay in the database, so run the suite against a disposable stack.
 
-They follow the **Page Object Model**: `tests/e2e/pages/` holds one class per page or component (`ShopPage`, `ProductCard`, `ProductDialog`, `CartPanel`, `OrdersPanel`) and is the only place that knows selectors; specs only speak in business terms (`shop.product(name).addToCart(2)`, `shop.cart.placeOrder()`). Playwright fixtures (`fixtures.ts`) inject `shop` and `api` into every test, and test data is created through the APIs (`api/ShopApi.ts`), never through the UI. `npm run typecheck` runs `tsc`, because Playwright executes TypeScript without checking types. They create their own uniquely named products, so they never depend on existing data, but they do leave them in the database: run them against a disposable stack.
+The tests follow the **Page Object Model**. `tests/e2e/pages/` holds one class per page or component (`ShopPage`, `ProductCard`, `ProductDialog`, `CartPanel`, `OrdersPanel`) and is the only place that knows selectors, so the specs read as business steps (`shop.product(name).addToCart(2)`, `shop.cart.placeOrder()`). Playwright fixtures (`fixtures.ts`) inject `shop` and `api` into every test, and test data goes through the APIs (`api/ShopApi.ts`), never through the UI. `npm run typecheck` runs `tsc`, because Playwright executes TypeScript without checking types.
 
 ## Problems I ran into
 
