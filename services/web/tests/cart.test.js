@@ -16,7 +16,10 @@ class MemoryStorage {
 
 const mug = { id: 1, name: "Mug", price: "12.50", stock: 3 };
 const tee = { id: 2, name: "Tee", price: "20.00", stock: 0 };
-const productsById = new Map([[mug.id, mug], [tee.id, tee]]);
+const productsById = new Map([
+  [mug.id, mug],
+  [tee.id, tee],
+]);
 
 beforeEach(() => {
   globalThis.localStorage = new MemoryStorage();

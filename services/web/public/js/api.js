@@ -21,7 +21,9 @@ async function request(path, { method = "GET", body } = {}) {
   try {
     response = await fetch(path, {
       method,
-      headers: body ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
+      headers: body
+        ? { Accept: "application/json", "Content-Type": "application/json" }
+        : { Accept: "application/json" },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -50,4 +52,5 @@ export const fetchProduct = (productId) => request(`/api/catalog/products/${prod
 export const fetchOrders = (customerId) => request(`/api/orders?customerId=${encodeURIComponent(customerId)}`);
 
 /** lines: [{ productId, quantity }]. Prices are decided by the server, never sent. */
-export const placeOrder = (customerId, lines) => request("/api/orders", { method: "POST", body: { customerId, lines } });
+export const placeOrder = (customerId, lines) =>
+  request("/api/orders", { method: "POST", body: { customerId, lines } });

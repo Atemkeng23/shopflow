@@ -5,9 +5,11 @@ export const MessageKind = Object.freeze({ NONE: "", OK: "ok", ERROR: "error" })
 
 /** Renders the cart panel. Handlers: onQuantityChange(productId, quantity), onRemove(productId). */
 export function renderCart(cart, productsById, { onQuantityChange, onRemove }) {
-  const lines = cart.entries().map(([productId, quantity]) =>
-    cartLine(productId, quantity, productsById.get(productId), { onQuantityChange, onRemove }),
-  );
+  const lines = cart
+    .entries()
+    .map(([productId, quantity]) =>
+      cartLine(productId, quantity, productsById.get(productId), { onQuantityChange, onRemove }),
+    );
   byId("cart-lines").replaceChildren(...lines);
   byId("cart-total").textContent = formatCents(cart.totalCents(productsById));
   byId("cart-empty").hidden = !cart.isEmpty;
@@ -31,7 +33,14 @@ function cartLine(productId, quantity, product, { onQuantityChange, onRemove }) 
   });
   removeButton.addEventListener("click", () => onRemove(productId));
 
-  const line = element("li", {}, element("span", { className: "cart-name", text: label }), quantityInput, lineTotal, removeButton);
+  const line = element(
+    "li",
+    {},
+    element("span", { className: "cart-name", text: label }),
+    quantityInput,
+    lineTotal,
+    removeButton,
+  );
   line.dataset.productId = productId;
   return line;
 }

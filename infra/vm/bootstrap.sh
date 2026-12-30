@@ -228,7 +228,7 @@ deploy_catalog_api() {
 
     if ! diff -rq "${source}/app" "${target}/app" >/dev/null 2>&1; then
         rm -rf "${target}/app.new"
-        cp -r "${source}/app" "${target}/app.new"
+        cp -R "${source}/app" "${target}/app.new"
         rm -rf "${target}/app"
         mv "${target}/app.new" "${target}/app"   # swap at the end: never a half-copied app
         code_changed=true
@@ -294,7 +294,7 @@ configure_nginx() {
     log "nginx and the front"
     if ! diff -rq "${REPO_ROOT}/services/web/public" "${WEB_DIR}" >/dev/null 2>&1; then
         rm -rf "${WEB_DIR:?}"/*
-        cp -r "${REPO_ROOT}/services/web/public/." "${WEB_DIR}/"
+        cp -R "${REPO_ROOT}/services/web/public/." "${WEB_DIR}/"
         info "front updated in ${WEB_DIR}"
     fi
 
