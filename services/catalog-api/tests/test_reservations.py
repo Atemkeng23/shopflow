@@ -5,7 +5,6 @@ from app.dependencies import get_cache, get_store
 from app.main import app
 from app.schemas import ProductCreate
 from app.store import InMemoryProductStore
-
 from tests.test_cache import FakeRedis
 
 

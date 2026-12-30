@@ -1,0 +1,44 @@
+# Checks that run on the staged files before every commit.
+#   setup, once per clone:  python -m pip install pre-commit==4.7.0 && python -m pre_commit install
+#   run on the whole repo:  python -m pre_commit run --all-files
+# Versions are pinned (rev); `pre-commit autoupdate` bumps them in a reviewed PR.
+repos:
+  # Generic file hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: \.(cmd|bat|ps1)$ # Windows scripts keep CRLF (see .gitattributes)
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+
+  # Python (catalog-api): lint with autofix, then format
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  # Shell (infra/vm/bootstrap.sh)
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+
+  # Front and end-to-end tests: JavaScript, TypeScript, CSS, HTML
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.3
+    hooks:
+      - id: prettier
+        types_or: [javascript, ts, css, html]

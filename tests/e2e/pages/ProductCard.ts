@@ -8,7 +8,10 @@ export class ProductCard {
   readonly stock: Locator;
   readonly addButton: Locator;
 
-  constructor(page: Page, readonly name: string) {
+  constructor(
+    page: Page,
+    readonly name: string,
+  ) {
     this.nameButton = page.getByRole("button", { name, exact: true });
     this.root = page.locator(".product").filter({ has: this.nameButton });
     this.price = this.root.locator(".price");

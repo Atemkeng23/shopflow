@@ -20,8 +20,6 @@ def test_invalid_product_data_is_rejected(data):
 
 
 def test_product_name_is_trimmed():
-    product = ProductCreate.model_validate(
-        {"name": "  Widget  ", "price": "9.99", "stock": 0}
-    )
+    product = ProductCreate.model_validate({"name": "  Widget  ", "price": "9.99", "stock": 0})
 
     assert product.name == "Widget"

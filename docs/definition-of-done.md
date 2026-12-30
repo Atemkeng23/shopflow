@@ -6,7 +6,7 @@ Items marked *(from step N)* apply once that step of the project is in place.
 ## Code
 
 - [ ] The acceptance criteria of the issue are all met
-- [ ] Code follows the service's formatter and linter (ruff for Python, Spotless/Checkstyle for Java), enforced by pre-commit *(from step 6)*
+- [ ] The pre-commit hooks pass: file hygiene, ruff (Python), ShellCheck (shell), Prettier (JS/TS/CSS/HTML) *(from step 6)*; Java formatting is checked in CI *(from step 8)*
 - [ ] No secret, password or key in the code or in the Git history (Gitleaks passes) *(from step 6)*
 - [ ] Configuration comes from environment variables, never hard-coded URLs or credentials
 

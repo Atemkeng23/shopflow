@@ -31,6 +31,23 @@ CATALOG_INTERNAL_KEY=dev-internal ./mvnw spring-boot:run
 `INTERNAL_API_KEY` (catalog-api) and `CATALOG_INTERNAL_KEY` (orders-api) must have the same value.
 nginx routes `/api/catalog/*` to catalog-api, `/api/orders*` to orders-api, and blocks `/api/catalog/stock/*` (internal only).
 
+## Before your first commit
+
+Every commit goes through [pre-commit](https://pre-commit.com) hooks (`.pre-commit-config.yaml`):
+file hygiene (trailing spaces, final newline, LF line endings, valid YAML/JSON, no private key,
+executable bits), ruff for Python, ShellCheck for shell scripts and Prettier for JavaScript,
+TypeScript, CSS and HTML. A commit that fails a check is refused; most hooks fix the files
+themselves, so you only have to `git add` them again.
+
+```bash
+python -m pip install pre-commit==4.7.0
+python -m pre_commit install          # once per clone: installs .git/hooks/pre-commit
+python -m pre_commit run --all-files  # check the whole repository
+```
+
+The commit that first formatted the whole code base is listed in `.git-blame-ignore-revs`, so
+`git blame` skips it: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
 ## Deploy on a Linux server
 
 One idempotent script turns a fresh Ubuntu 24.04 server into a running, hardened ShopFlow host
@@ -71,4 +88,5 @@ The tests follow the **Page Object Model**. `tests/e2e/pages/` holds one class p
 | SSH key rejected although `authorized_keys` looked correct | Piping the key from Windows PowerShell 5.1 into the server added a UTF-8 BOM and CRLF line endings, invisible on screen | Inspect bytes with `od -c` / `cat -A`; strip with `sed` / `tr -d '\r'`; write files from PowerShell with `UTF8Encoding($false)` |
 | Hand-written sshd config was not tested by `sshd -t` on the new server: `Missing privilege separation directory: /run/sshd` | Ubuntu 24.04 starts sshd on the first connection (socket activation); on a fresh server `/run/sshd` does not exist yet. The rehearsal on the hand-built VM could not catch it | `bootstrap.sh` creates `/run/sshd` before `sshd -t`. Lesson: test deployment scripts on a server rebuilt from scratch |
 | The shop stopped answering in the browser after the deployment lab | WSL shuts a distribution down a few seconds after its last session closes; a real server keeps running | Keep a session open (`ssh shopflow-vm`) while using the WSL server |
+| `mvnw` and `bootstrap.sh` were stored as non-executable in Git (`100644`); `./mvnw` would fail with "Permission denied" on a Linux CI runner | Files committed from Windows: the file system has no executable bit, so Git records none | `git add --chmod=+x <file>`; the `check-shebang-scripts-are-executable` pre-commit hook now catches it |
 | After merging two stacked PRs, a deleted file came back and README sections were duplicated | The first PR was squash-merged, but the second branch still carried its original commits, so the squash of the second one combined both histories badly | Compare `main` with the reviewed branch tip (`git diff <tip> main`) after a merge; restore the reviewed state (#20). Next time: rebase the dependent branch onto `main` before merging, or do not stack PRs |
