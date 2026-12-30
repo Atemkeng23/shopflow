@@ -1,7 +1,7 @@
 # Clean code conventions
 
-The rules every change in ShopFlow follows. Reviewers check them; step 6 adds linters and
-pre-commit hooks to enforce the mechanical ones automatically.
+Every change in ShopFlow follows these rules. Reviewers check them, and step 6 adds linters and
+pre-commit hooks that enforce the mechanical ones automatically.
 
 ## Principles
 

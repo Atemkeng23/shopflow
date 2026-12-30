@@ -56,10 +56,10 @@ The script ends with a smoke test through nginx and prints where to find the adm
 
 ## Tested from scratch
 
-The script was validated by destroying the server and rebuilding it: `wsl --unregister`, fresh
-Ubuntu 24.04, SSH key injected (as cloud-init does), `git clone`, `bootstrap.sh` (about 2 minutes),
-then a second run that reports `nothing changed, nothing restarted`. Result: both services at
-0.9 SAFE (`systemd-analyze security`), shop reachable through nginx, key-only SSH.
+I validated the script by destroying the server and rebuilding it: `wsl --unregister`, a fresh
+Ubuntu 24.04, the SSH key injected (as cloud-init does), `git clone`, then `bootstrap.sh`, which took
+1 min 43 s. A second run reported `nothing changed, nothing restarted`. Both services scored 0.9 SAFE
+in `systemd-analyze security`, the shop answered through nginx, and SSH accepted the key only.
 
 On WSL, keep a session open (`ssh shopflow-vm`) while using the server: WSL stops a distribution
 a few seconds after its last session closes.
