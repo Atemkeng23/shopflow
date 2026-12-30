@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: ["backend"]
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: ["backend"]
+
+  catalog-api:
+    build: ./services/catalog-api
+    image: shopflow/catalog-api:dev
+    environment:
+      DATABASE_URL: postgresql+psycopg://catalog:${CATALOG_DB_PASSWORD:?set CATALOG_DB_PASSWORD in .env}@postgres:5432/catalog_db
+      REDIS_URL: redis://redis:6379/0
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?set ADMIN_API_KEY in .env}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: ["backend", "frontend"]
+    restart: unless-stopped
+
+  orders-api:
+    build: ./services/orders-api
+    image: shopflow/orders-api:dev
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/orders_db
+      DATABASE_USER: orders
+      DATABASE_PASSWORD: ${ORDERS_DB_PASSWORD:?set ORDERS_DB_PASSWORD in .env}
+      CATALOG_API_URL: http://catalog-api:8000
+      CATALOG_INTERNAL_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalog-api:
+        condition: service_healthy
+    networks: ["backend", "frontend"]
+    restart: unless-stopped
+
+  # Front + reverse proxy. Nginx forwards /api calls to the catalog-api and
+  # orders-api containers by service name over the frontend network.
+  web:
+    build: ./services/web
+    image: shopflow/web:dev
+    environment:
+      CATALOG_UPSTREAM: http://catalog-api:8000
+      ORDERS_UPSTREAM: http://orders-api:8080
+    ports:
+      - "8088:8080"
+    depends_on:
+      catalog-api:
+        condition: service_healthy
+      orders-api:
+        condition: service_healthy
+    networks: ["frontend"]
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  postgres_data:
