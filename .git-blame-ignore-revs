@@ -1,0 +1,5 @@
+# Commits git blame should skip because they only reformat code.
+# Local use: git config blame.ignoreRevsFile .git-blame-ignore-revs (GitHub reads this file automatically).
+
+# chore: run formatting and lint checks before every commit (#27): ruff, Prettier and file hygiene on the whole code base
+6a73200b80d0e67dc6987258384fe740bf45f3c9
